@@ -4,6 +4,11 @@
 
 Practo AI Front Desk is an AI assistant that helps patients find doctors and manage clinic visits. It will use tools to search doctors by speciality, location, fee, and language, check available appointment slots, and book, move, or cancel appointments. This repository is Part 0: the PostgreSQL database schema and sample data that those tools will use. The data is hosted on Supabase.
 
+## Status
+
+- Part 0 (database schema and sample data) is complete and verified on Supabase.
+- Part 1 (booking tools) is in progress.
+
 ## Database schema
 
 `db/schema.sql` creates the following tables. All primary keys are `SERIAL`.
@@ -80,6 +85,9 @@ Slot times are stored as `TIMESTAMPTZ` (timezone-aware). The seed generates them
 ## Setup steps
 
 1. Create a new project in [Supabase](https://supabase.com).
+
+   > **Note:** When creating the Supabase project, choose to run without Row Level Security (RLS). RLS is off for Stage 1. Privacy is enforced in the Python backend. Do not expose the Supabase anon key in any client-side code.
+
 2. **Warning:** `db/schema.sql` drops and recreates all tables, so running it deletes existing data. Run it only on a fresh or test database.
 3. In the Supabase SQL Editor, run the contents of `db/schema.sql`.
 4. Then run the contents of `db/seed.sql`.
@@ -94,7 +102,7 @@ SELECT
   (SELECT count(*) FROM appointments) AS appointments;
 ```
 
-Expected: 5 clinics, 15 doctors, 5 patients, 840 slots, 0 appointments.
+Expected (verified on a fresh load): 5 clinics, 15 doctors, 5 patients, 840 slots, 0 appointments.
 
 Connection details are not stored in this repository; use the Supabase dashboard or your own local environment file (`.env`, which is git-ignored).
 
