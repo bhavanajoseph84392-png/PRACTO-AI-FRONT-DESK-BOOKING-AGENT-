@@ -62,7 +62,9 @@ Practo AI Front Desk is an AI assistant that helps patients find doctors and man
 | status | TEXT | NOT NULL, DEFAULT 'booked', CHECK (status IN ('booked', 'cancelled', 'completed', 'no-show')) |
 | created_at | TIMESTAMPTZ | NOT NULL, DEFAULT now() |
 
-**How the constraints prevent double booking:** `slots UNIQUE (doctor_id, start_time)` ensures a doctor cannot have two slots starting at the same moment. `appointments.slot_id UNIQUE` ensures a single slot can have at most one appointment row, so two patients cannot both book it. The `CHECK` constraints keep `status` values valid on both tables, and `CHECK (end_time > start_time)` rejects malformed time ranges. The `held` status with `held_until` reserves a slot temporarily while a booking is confirmed.
+**Known limitation:** `appointments.slot_id` is `UNIQUE`, so a cancelled appointment still occupies its slot until the booking code updates or removes that row. Also, `slots.status` is not automatically kept in sync with `appointments`.
+
+**How the constraints prevent double booking:** `slots UNIQUE (doctor_id, start_time)` ensures a doctor cannot have two slots starting at the same moment. `appointments.slot_id UNIQUE` ensures a single slot can have at most one appointment row, so two patients cannot both book it. The `CHECK` constraints keep `status` values valid on both tables, and `CHECK (end_time > start_time)` rejects malformed time ranges. The `held` status with `held_until` reserves a slot temporarily while a booking is being confirmed; if the hold expires, the slot should be treated as free again.
 
 ## Sample data
 
@@ -73,14 +75,15 @@ Practo AI Front Desk is an AI assistant that helps patients find doctors and man
 - **5 test patients** with example.com email addresses.
 - **840 free slots**: every doctor gets 14 days × 4 hourly start times (10:00, 11:00, 16:00, 17:00 IST), so 56 slots per doctor × 15 doctors.
 
-Slot times are stored as `TIMESTAMPTZ` (timezone-aware). The seed generates them in the `Asia/Kolkata` timezone, one hour per slot.
+Slot times are stored as `TIMESTAMPTZ` (timezone-aware). The seed generates them in the `Asia/Kolkata` timezone, one hour per slot. Slot dates are relative to the day the seed is run, starting tomorrow; re-running on another day gives different dates but the same count.
 
 ## Setup steps
 
-1. Create a new project in [Supabase](https://supabase.com) (this project: `PRACTO-AI-FRONT-DESK-BOOKING-A...`).
-2. In the Supabase SQL Editor, run the contents of `db/schema.sql`.
-3. Then run the contents of `db/seed.sql`.
-4. Verify the load with:
+1. Create a new project in [Supabase](https://supabase.com).
+2. **Warning:** `db/schema.sql` drops and recreates all tables, so running it deletes existing data. Run it only on a fresh or test database.
+3. In the Supabase SQL Editor, run the contents of `db/schema.sql`.
+4. Then run the contents of `db/seed.sql`.
+5. Verify the load with:
 
 ```sql
 SELECT
@@ -97,7 +100,7 @@ Connection details are not stored in this repository; use the Supabase dashboard
 
 ## Model
 
-AI model: to be confirmed after checking the current model list
+The AI model has not been chosen yet.
 
 ## Known gaps
 
@@ -110,6 +113,7 @@ The following are planned but **not built yet**:
 - Human handoff.
 - Clinic dashboard.
 - Evaluations (evals).
+- Choice of AI model.
 
 ## Repository layout
 
